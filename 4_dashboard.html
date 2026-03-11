@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Investment Dashboard | HelpHand Global Reserve</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .dashboard-wrapper { padding: 20px 5%; max-width: 1200px; margin: 0 auto; }
+        .welcome-msg { margin-bottom: 30px; border-left: 4px solid var(--gold); padding-left: 15px; }
+        .welcome-msg h2 { margin: 0; color: var(--white); font-size: 24px; }
+        .welcome-msg p { color: var(--gold); font-size: 14px; margin: 5px 0; }
+
+        /* Opportunity Grid */
+        .opp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 50px; }
+        .opp-card { background: var(--panel); border: 1px solid #233554; border-radius: 12px; padding: 20px; transition: 0.3s; position: relative; overflow: hidden; }
+        .opp-card:hover { border-color: var(--gold); transform: translateY(-5px); }
+        .opp-card h3 { color: var(--white); margin: 0 0 10px; font-size: 18px; }
+        .opp-card .payout { display: block; color: var(--gold); font-size: 22px; font-weight: 800; margin: 10px 0; }
+        .opp-card .details { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+        .tag { position: absolute; top: 10px; right: -30px; background: var(--gold); color: #000; font-size: 10px; font-weight: bold; padding: 5px 40px; transform: rotate(45deg); }
+
+        /* Strict Rules Section */
+        .scammer-warning { background: #1a1a1a; border: 2px solid #f6465d; padding: 30px; border-radius: 15px; margin-top: 50px; text-align: center; }
+        .scammer-warning h2 { color: #f6465d; margin-top: 0; text-transform: uppercase; letter-spacing: 2px; }
+        .rules-list { text-align: left; max-width: 800px; margin: 20px auto; color: var(--text-dim); font-size: 13px; line-height: 1.8; }
+        .rules-list li { margin-bottom: 10px; }
+        
+        .apply-btn-sm { background: var(--gold); color: #000; border: none; padding: 12px; width: 100%; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 15px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-bar">
+        <span><i class="fas fa-user-check"></i> IDENTITY VERIFIED: <span id="user-display">USER</span></span>
+        <span>STATUS: SYSTEM AUDIT PASSED</span>
+    </div>
+
+    <div class="dashboard-wrapper">
+        <div class="welcome-msg">
+            <h2>Welcome to Your Wealth Reserve</h2>
+            <p>Your KYC data is securely locked in the HelpHand Global Vault.</p>
+        </div>
+
+        <div class="opp-grid">
+            <div class="opp-card">
+                <div class="tag">HOT</div>
+                <h3>Kanya Vivah Sahayata</h3>
+                <span class="payout">₹2,00,000</span>
+                <p class="details">Invest: ₹15,000 | Tenure: 2 Years<br>Guaranteed Maturity under Social Act.</p>
+                <button class="apply-btn-sm" onclick="invest('15,000', '2 Lakh', '2 Years')">Select Plan</button>
+            </div>
+
+            <div class="opp-card">
+                <h3>Small Business Seed</h3>
+                <span class="payout">₹4,00,000</span>
+                <p class="details">Invest: ₹30,000 | Tenure: 2 Years<br>Automatic payout to linked IFSC.</p>
+                <button class="apply-btn-sm" onclick="invest('30,000', '4 Lakh', '2 Years')">Select Plan</button>
+            </div>
+
+            <div class="opp-card">
+                <div class="tag">POPULAR</div>
+                <h3>Home Dream Fund</h3>
+                <span class="payout">₹50,00,000</span>
+                <p class="details">Invest: ₹50,000 | Tenure: 3 Years<br>Global Real Estate Arbitrage Profit.</p>
+                <button class="apply-btn-sm" onclick="invest('50,000', '50 Lakh', '3 Years')">Select Plan</button>
+            </div>
+
+            <div class="opp-card">
+                <h3>Legacy Wealth Bond</h3>
+                <span class="payout">₹1,00,00,000</span>
+                <p class="details">Invest: ₹1,00,000 | Tenure: 3 Years<br>Regulated Institutional Growth Plan.</p>
+                <button class="apply-btn-sm" onclick="invest('1,00,000', '1 Crore', '3 Years')">Select Plan</button>
+            </div>
+
+            <div class="opp-card">
+                <h3>Global Trust Reserve</h3>
+                <span class="payout">₹10,00,00,000</span>
+                <p class="details">Invest: ₹10,00,000 | Tenure: 5 Years<br>Swiss Reserve Strategy Allocation.</p>
+                <button class="apply-btn-sm" onclick="invest('10,00,000', '10 Crore', '5 Years')">Select Plan</button>
+            </div>
+
+            <div class="opp-card">
+                <div class="tag">MONTHLY</div>
+                <h3>Beti Padhai Fund</h3>
+                <span class="payout">₹25,00,000</span>
+                <p class="details">Monthly: ₹2,000 | Tenure: 5 Years<br>Direct compounding for Education.</p>
+                <button class="apply-btn-sm" onclick="invest('2,000 (Monthly)', '25 Lakh', '5 Years')">Select Plan</button>
+            </div>
+
+            </div>
+
+        <div class="scammer-warning">
+            <h2>🚨 STRICT PROHIBITION NOTICE 🚨</h2>
+            <p style="color: #fff; font-size: 14px;">HELP HAND GLOBAL IS NOT A GAMBLING PLATFORM</p>
+            <ul class="rules-list">
+                <li><b>No Scammers/Gamblers:</b> Agar humare AI system ne detect kiya ki aapka paisa gambling ya kisi scam se aaya hai, toh bina kisi notice ke aapka balance zero kar diya jayega.</li>
+                <li><b>The "Karz" Rule:</b> Karz (Loan) lekar nivesh karna sakht mana hai. Hum sirf extra savings ko manage karte hain.</li>
+                <li><b>Name Discrepancy:</b> Agar aapka payment account name aapke KYC name se 1% bhi alag hua, toh payout kabhi nahi hoga. Use "Money Laundering Attempt" maana jayega.</li>
+                <li><b>Legal Immunity:</b> Hum America aur Switzerland ke Wealth Laws se protected hain. Galat report ya claim karne par investor par Cyber-Defamation ka case kiya jayega.</li>
+                <li><b>No Refund:</b> Investment lock hone ke baad koi refund nahi milta, sirf Maturity Payout milta hai.</li>
+            </ul>
+            <p style="font-size: 11px; color: #666;">Regulated by HelpHand Global Governance & Forensic Audit Unit.</p>
+        </div>
+    </div>
+
+    <script>
+        // Data Load From KYC
+        const userData = JSON.parse(localStorage.getItem('hhg_user'));
+        if(userData) {
+            document.getElementById('user-display').innerText = userData.name.toUpperCase();
+        } else {
+            window.location.href = '2_kyc.html';
+        }
+
+        // Investment Choice Logic
+        function invest(amt, target, time) {
+            // Fake Note Pop-up as per your instruction
+            const confirmRisk = confirm("NOTE: Kya aapne karz (loan) lekar ye nivesh kiya hai? Agar haan, toh 'Cancel' dabayein. Hum zarooratmand investors ki suraksha ke liye sakht hain.");
+            
+            if(confirmRisk) {
+                const planData = {
+                    investAmt: amt,
+                    targetAmt: target,
+                    tenure: time
+                };
+                localStorage.setItem('hhg_plan', JSON.stringify(planData));
+                window.location.href = '5_checkout.html';
+            } else {
+                alert("Investment Cancelled. HelpHand Global unethical funds ko accept nahi karta.");
+            }
+        }
+    </script>
+</body>
+</html>

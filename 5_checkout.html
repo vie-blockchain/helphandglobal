@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Secure Checkout | HelpHand Global</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        .checkout-box { max-width: 500px; margin: 50px auto; background: #112240; padding: 30px; border-radius: 15px; border: 1px solid #233554; text-align: center; }
+        .payment-card { background: #0a192f; padding: 20px; border-radius: 10px; margin-top: 20px; border: 1px solid #64ffda; }
+        .pay-btn { background: #64ffda; color: #0a192f; width: 100%; padding: 15px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 18px; margin-top: 20px; }
+        #success-ui { display: none; } /* Shuru mein chhupa rahega */
+    </style>
+</head>
+<body>
+
+    <div id="checkout-ui" class="checkout-box">
+        <h2 style="color: #64ffda;">FINAL AUDIT & PAYMENT</h2>
+        <p style="color: #8892b0; font-size: 14px;">Aapka KYC verify ho chuka hai. Ab investment amount pay karke apna Bond activate karein.</p>
+        
+        <div class="payment-card">
+            <h3 id="plan-name" style="color: white; margin:0;">PLAN LOADING...</h3>
+            <p style="color: #64ffda; font-size: 24px; margin: 10px 0;">₹<span id="display-amt">0</span></p>
+            <hr style="border: 0.5px solid #233554;">
+            <p style="font-size: 12px; color: #8892b0;">Gateway: Razorpay Secure (UPI/Cards/Netbanking)</p>
+        </div>
+
+        <button class="pay-btn" onclick="startPayment()">PROCEED TO SECURE PAYMENT</button>
+    </div>
+
+    <div id="success-ui">
+        <div class="success-container" style="max-width: 700px; margin: 50px auto; text-align: center; background: #112240; padding: 40px; border-radius: 15px; border: 2px solid #2ebd85;">
+            <h2 style="color: #2ebd85;">PAYMENT VERIFIED</h2>
+            <div id="bond-content" style="background: white; color: black; padding: 20px; text-align: left; border: 5px double #d4af37;">
+                <h3 style="text-align: center;">OFFICIAL INVESTMENT BOND</h3>
+                <p><strong>INVESTOR:</strong> <span id="pdf-name"></span></p>
+                <p><strong>AMOUNT:</strong> ₹<span id="pdf-amt"></span></p>
+                <p><strong>BOND ID:</strong> <span id="pdf-id"></span></p>
+            </div>
+            <button onclick="downloadPDF()" style="margin-top:20px; padding:10px 20px; background:#d4af37; border:none; cursor:pointer;">DOWNLOAD PDF</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. DATA LOAD
+        const user = JSON.parse(localStorage.getItem('hhg_user'));
+        const plan = JSON.parse(localStorage.getItem('hhg_plan')) || { investAmt: "2000", name: "Monthly Growth Plan" }; 
+
+        document.getElementById('display-amt').innerText = plan.investAmt;
+        document.getElementById('plan-name').innerText = plan.name;
+
+        // 2. EMAILJS INITIALIZE
+        emailjs.init("yqbOFTprQKpWzYybB"); // Teri Public Key
+
+        // 3. RAZORPAY FUNCTION
+        function startPayment() {
+            var options = {
+                "key": "rzp_test_SPtVLGpNd4WkaQ", // Teri Test Key
+                "amount": parseInt(plan.investAmt) * 100, // Paise mein hota hai (₹2000 = 200000)
+                "currency": "INR",
+                "name": "HelpHand Global",
+                "description": plan.name,
+                "handler": function (response){
+                    // YE CHALEGA JAB PAYMENT SUCCESS HOGI
+                    handleSuccess(response.razorpay_payment_id);
+                },
+                "prefill": {
+                    "name": user.name,
+                    "email": user.email || "investor@example.com"
+                },
+                "theme": { "color": "#64ffda" }
+            };
+            var rzp1 = new Razorpay(options);
+            rzp1.open();
+        }
+
+        // 4. AFTER SUCCESS LOGIC
+        function handleSuccess(payID) {
+            // UI Change karo
+            document.getElementById('checkout-ui').style.display = 'none';
+            document.getElementById('success-ui').style.display = 'block';
+
+            // Fill PDF Data
+            document.getElementById('pdf-name').innerText = user.name.toUpperCase();
+            document.getElementById('pdf-amt').innerText = plan.investAmt;
+            document.getElementById('pdf-id').innerText = "HHG-" + payID;
+
+            // Send Email Automatically
+            sendEmail(payID);
+        }
+
+        function sendEmail(payID) {
+            const templateParams = {
+                to_name: user.name,
+                user_email: user.email || "investor@example.com",
+                amount: plan.investAmt,
+                payment_id: payID,
+                bond_id: "HHG-" + payID
+            };
+
+            emailjs.send('service_9z0mlyq', 'template_56f8f55', templateParams)
+                .then(() => console.log('Email Sent!'))
+                .catch((err) => console.log('Email Failed', err));
+        }
+
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text("HELPHAND GLOBAL INVESTMENT BOND", 20, 20);
+            doc.text(`Investor: ${user.name}`, 20, 40);
+            doc.text(`Amount: INR ${plan.investAmt}`, 20, 50);
+            doc.text(`Status: PAID & VERIFIED`, 20, 60);
+            doc.save("HelpHand_Bond.pdf");
+        }
+    </script>
+</body>
+</html>
